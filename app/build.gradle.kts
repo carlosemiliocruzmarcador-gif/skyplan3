@@ -89,3 +89,8 @@ dependencies {
     "msdk5CompileOnly"(libs.dji.v5.provided)
     "msdk5RuntimeOnly"(libs.dji.v5.network)
 }
+
+dependencies {
+    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.appcompat:appcompat:1.6.1")
+}
