@@ -1,0 +1,76 @@
+name: Construir APK
+
+# Compila SkyPlan en la nube de GitHub (no necesitas Android Studio).
+# Uso: pestaña «Actions» → «Construir APK» → «Run workflow». Los APK quedan en «Artifacts» de la ejecución.
+#
+# Para volar Mavic 2 Enterprise / Air 2S necesitas el APK «SkyPlan-msdk4»:
+#   1) Crea la App Key en https://developer.dji.com (paquete: app.skyplan.v4)
+#   2) En el repositorio: Settings → Secrets and variables → Actions → New repository secret
+#      Nombre: DJI_APP_KEY_V4   Valor: tu App Key
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+jobs:
+  # ---- APK sin SDK de DJI (planificación, exportación KMZ para DJI Fly, simulación)
+  fly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Permiso de ejecución (subir por la web lo pierde)
+        run: chmod +x ./gradlew
+      - name: Pruebas del núcleo (JVM)
+        continue-on-error: true
+        run: ./gradlew --console=plain --stacktrace :core:test :wpml:test
+      - name: Compilar APK fly
+        run: ./gradlew --console=plain --stacktrace assembleFlyRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: SkyPlan-fly, path: app/build/outputs/apk/fly/release/*.apk }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: informes-fly, path: "**/build/reports/**", if-no-files-found: ignore }
+
+  # ---- APK con SDK v4 de DJI: Mavic 2 Enterprise y Air 2S
+  msdk4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Permiso de ejecución
+        run: chmod +x ./gradlew
+      - name: Avisar si falta la App Key
+        run: |
+          if [ -z "${{ secrets.DJI_APP_KEY_V4 }}" ]; then
+            echo "::error title=Falta DJI_APP_KEY_V4::El secreto no existe o está vacío. Créalo en Settings > Secrets and variables > Actions > Secrets (New repository secret) con ese nombre exacto y vuelve a ejecutar."
+            exit 1
+          fi
+      - name: Compilar APK msdk4
+        run: ./gradlew --console=plain --stacktrace assembleMsdk4Release -PDJI_APP_KEY_V4="${{ secrets.DJI_APP_KEY_V4 }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: SkyPlan-msdk4, path: app/build/outputs/apk/msdk4/release/*.apk }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: informes-msdk4, path: "**/build/reports/**", if-no-files-found: ignore }
+
+  # ---- APK con SDK v5 (Mini 4 Pro, Mavic 3 Enterprise): opcional, no bloquea
+  msdk5:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew --console=plain assembleMsdk5Release -PDJI_APP_KEY_V5="${{ secrets.DJI_APP_KEY_V5 }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: SkyPlan-msdk5, path: app/build/outputs/apk/msdk5/release/*.apk, if-no-files-found: ignore }
