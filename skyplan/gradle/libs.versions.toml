@@ -1,0 +1,22 @@
+[versions]
+agp = "8.7.3"
+kotlin = "2.1.20"
+# Verifica la última estable en las release notes de DJI antes de fijar:
+#  v4: https://developer.dji.com/mobile-sdk/   v5: https://github.com/dji-sdk/Mobile-SDK-Android-V5
+djiV4 = "4.18"
+djiV5 = "5.18.0"
+osmdroid = "6.1.20"
+
+[libraries]
+osmdroid = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
+dji-v4 = { module = "com.dji:dji-sdk", version.ref = "djiV4" }
+dji-v4-provided = { module = "com.dji:dji-sdk-provided", version.ref = "djiV4" }
+dji-v5-aircraft = { module = "com.dji:dji-sdk-v5-aircraft", version.ref = "djiV5" }
+dji-v5-provided = { module = "com.dji:dji-sdk-v5-aircraft-provided", version.ref = "djiV5" }
+dji-v5-network = { module = "com.dji:dji-sdk-v5-networkImp", version.ref = "djiV5" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

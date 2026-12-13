@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia/ajusta este filtro desde el sample oficial de tu versión del SDK de DJI. -->
+<resources>
+    <usb-accessory manufacturer="DJI" model="T600" />
+    <usb-accessory manufacturer="DJI" model="AG410" />
+    <usb-accessory manufacturer="DJI" model="com.dji.logiclink" />
+    <usb-accessory manufacturer="DJI" model="WM160" />
+</resources>
